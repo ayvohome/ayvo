@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Warteliste · Ayvo</title>
+<meta name="description" content="Ayvo ist eine ruhige Oberfläche für Home Assistant. Trag dich ein und erfahre als Erstes, wann es losgeht.">
+<link rel="canonical" href="%SITE%/warteliste">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ayvo">
+<meta property="og:locale" content="de_DE">
+<meta property="og:url" content="%SITE%/warteliste">
+<meta property="og:title" content="Warteliste · Ayvo">
+<meta property="og:description" content="Ayvo ist eine ruhige Oberfläche für Home Assistant. Trag dich ein und erfahre als Erstes, wann es losgeht.">
+<meta property="og:image" content="%SITE%/og.png">
+<meta property="og:image:width" content="1360">
+<meta property="og:image:height" content="480">
+<meta property="og:image:alt" content="Ayvo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/site.css">
+<script src="/theme.js"></script>
+<script src="/site.js" defer></script>
+</head>
+<body class="p-sub">
+%KOPF%
+<main id="main">
+<section class="phead "><div class="phead-in"><span class="sticker "><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg></span><h1 class="ptitle">Sei von Anfang an dabei.</h1><p class="lead">Ayvo ist eine ruhige Oberfläche für Home Assistant. Trag dich ein und erfahre als Erstes, wann es losgeht.</p></div></section>
+<section class="sec sec-tight">
+  <div class="panel-card"><form class="form wl-form" action="/api/warteliste" method="post" data-form="warteliste" novalidate>
+  <div class="row2">
+    <label class="field"><span>Vorname <em>optional</em></span><input name="name" autocomplete="given-name" maxlength="40"></label>
+    <label class="field"><span>E-Mail-Adresse</span><input name="email" type="email" autocomplete="email" required maxlength="160" inputmode="email"></label>
+  </div>
+  <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+  <label class="check"><input type="checkbox" name="consent" value="1" required><span>Ich möchte Infos zum Start von Ayvo und gelegentlich Neuigkeiten per E-Mail bekommen. Abmelden geht jederzeit mit einem Klick. <a href="%SITE%/datenschutz#warteliste">Datenschutz</a></span></label>
+  <div class="form-foot"><button class="btn btn-primary" type="submit">Eintragen</button><p class="form-msg" role="status" aria-live="polite" data-msg></p></div>
+</form></div>
+</section>
+<section class="sec sec-tight">
+  <h2 class="sub">So läuft es ab</h2>
+  <ol class="steps"><li><span class="num">1</span><div><h3>Eintragen</h3><p>Gib deine E-Mail-Adresse ein. Den Vornamen brauchen wir nur für eine persönliche Anrede.</p></div></li><li><span class="num">2</span><div><h3>Bestätigen</h3><p>Du bekommst eine Mail mit einem Link. Erst mit dem Klick darauf stehst du auf der Liste.</p></div></li><li><span class="num">3</span><div><h3>Start erfahren</h3><p>Wir sagen dir Bescheid, sobald Ayvo startet. Zwischendurch gibt es gelegentlich Neuigkeiten.</p></div></li></ol>
+</section>
+<section class="sec sec-tight">
+  <h2 class="sub">Gut zu wissen</h2>
+  <div class="faq"><details><summary>Was bekomme ich für Mails?<span class="plus" aria-hidden="true"></span></summary><div><p>Eine Mail zum Start und gelegentlich Neuigkeiten zu Ayvo. Nicht regelmäßig und keine Werbung von anderen.</p></div></details><details><summary>Wie melde ich mich ab?<span class="plus" aria-hidden="true"></span></summary><div><p>Jede Mail hat einen Abmeldelink. Ein Klick reicht, dann ist deine Adresse gelöscht.</p></div></details><details><summary>Was passiert mit meiner Adresse?<span class="plus" aria-hidden="true"></span></summary><div><p>Sie liegt verschlüsselt auf unserem Server und wird nicht weitergegeben. Details stehen in der Datenschutzerklärung.</p></div></details><details><summary>Brauche ich Discord?<span class="plus" aria-hidden="true"></span></summary><div><p>Nein. Im Discord gibt es aber die Community, Support und das Team.</p></div></details></div>
+</section>
+</main>
+%FUSS%
+</body>
+</html>
