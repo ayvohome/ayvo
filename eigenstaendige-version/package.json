@@ -1,0 +1,14 @@
+{
+  "name": "ayvo-website",
+  "version": "1.4.1",
+  "private": true,
+  "description": "Ayvo-Website (ayvo-home.eu) im Shop-Design, mit Warteliste, Support und Admin-Menü",
+  "main": "server.js",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/site.test.js test/panel.test.js",
+    "check": "node scripts/check.js"
+  },
+  "license": "UNLICENSED"
+}
