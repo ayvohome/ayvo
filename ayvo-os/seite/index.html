@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ayvo OS für Windows laden</title>
+<meta name="description" content="Das Betriebssystem für dein Zuhause. Licht, Heizung, Radio, Wecker und ein Assistent, der ohne Cloud zuhört. Kostenlos testen.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<link rel="icon" href="/geist.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/app-icon.png">
+<link rel="preload" href="/schrift/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/seite/seite.css">
+</head>
+<body>
+<a class="sprung" href="#inhalt">Zum Inhalt</a>
+<header class="kopf"><div>
+  <a class="marke" href="/"><img src="/geist.svg" alt="" width="34" height="34"><b>Ayvo OS</b></a>
+  <nav aria-label="Seite"><a href="#radio">Radio</a><a href="#handy">Handy</a><a href="#assistent">Assistent</a><a href="#geraete">Geräte</a><a href="#fragen">Fragen</a></nav>
+  <a class="pill" href="#laden">Laden</a>
+</div></header>
+
+<main id="inhalt">
+<section class="held">
+  <div class="heldtext">
+    <h1>Dein Zuhause hat jetzt ein Betriebssystem.</h1>
+    <p>Installier es auf einem Windows-PC oder Tablet und häng es an die Wand. Licht, Heizung, Radio, Wecker und Kalender liegen dann auf einem Bildschirm.</p>
+    <div class="knoepfe">
+      <a class="pill weiss gross nurpc" href="/laden/__DATEI__" download>Für Windows laden</a>
+      <a class="pill dunkel gross" href="/probe" data-probe>Im Browser ausprobieren</a>
+    </div>
+    <p class="klein"><span class="nurpc">Version __VERSION__, __GROESSE__ MB, für Windows 10 und 11.</span><span class="nurhandy">Zum Installieren öffnest du diese Seite am Windows-PC.</span></p>
+  </div>
+  <div class="display" id="display"><img src="/seite/bild-heim.jpg" width="1280" height="800" alt="Startbildschirm von Ayvo OS mit Uhr, Wetter, Räumen und Radio über einer Landschaft mit beleuchtetem Haus"></div>
+</section>
+
+<section class="teil" id="radio">
+  <div class="text"><h2>70.000 Sender. Und der Songtext läuft leise mit.</h2>
+    <p>Such nach Name, Stadt oder Richtung, oder dreh den Globus und hör rein, was gerade in Lissabon oder Tokio läuft. Kennt Ayvo OS das Lied, erscheint der Text Zeile für Zeile am unteren Rand. Du kannst ihn jederzeit ausschalten.</p>
+    <p>Dazu Podcasts, Regen- und Meeresrauschen und ein Radiowecker, der langsam lauter wird.</p></div>
+  <figure class="bild"><img src="/seite/bild-radio.jpg" width="1280" height="800" loading="lazy" alt="Radio-App mit Senderliste und laufendem Sender"><figcaption id="zeile" aria-hidden="true"></figcaption></figure>
+</section>
+
+<section class="teil um" id="handy">
+  <div class="text"><h2>Einmal scannen, von überall steuern.</h2>
+    <ol><li>Tipp auf deinem Display auf die App Handy.</li><li>Scann den Code mit der Handy-Kamera. Die Steuerung geht direkt im Browser auf, ohne App Store.</li><li>Leg sie mit einem Tipp auf den Startbildschirm. Sie funktioniert zu Hause, in der Schule und im Urlaub.</li></ol>
+    <p>Der Code gilt nur einmal und nur fünf Minuten. Alles zwischen Handy und Display ist verschlüsselt. Gäste dürfen Licht und Musik, aber keine Türen und keine Listen.</p></div>
+  <div class="telefone"><img src="/seite/handy-1.jpg" width="390" height="844" loading="lazy" alt="Ayvo OS auf dem Handy: Startseite"><img src="/seite/handy-2.jpg" width="390" height="844" loading="lazy" alt="Ayvo OS auf dem Handy: Geräte nach Räumen"></div>
+</section>
+
+<section class="sprechen" id="assistent">
+  <h2>Red einfach normal.</h2>
+  <p>Hören und Sprechen passiert auf deinem Gerät. Keine Aufnahme verlässt das Haus.</p>
+  <ul>
+    <li>Ayvo, mach es im Wohnzimmer gemütlich</li><li>Weck mich morgen um halb sieben mit Radio</li><li>Spiel was aus Brasilien</li><li>Setz Milch und Eier auf die Liste</li><li>Wie wird das Wetter am Samstag?</li><li>Mach in zehn Minuten alle Lichter aus</li>
+  </ul>
+  <p class="klein">Geräte, Wecker, Radio, Wetter und Wissen aus Wikipedia gehen sofort. Für lange Gespräche verbindest du in den Einstellungen die Ayvo KI.</p>
+</section>
+
+<section class="teil" id="geraete">
+  <div class="text"><h2>Spricht mit dem, was du schon hast.</h2>
+    <p>Ayvo OS sucht in deinem WLAN und findet Geräte von allein. Hast du noch keine, startest du mit einem kompletten Vorführ-Zuhause und kannst alles ausprobieren.</p>
+    <dl><div><dt>Shelly</dt><dd>Schalter, Dimmer, Rollos, Strommessung</dd></div><div><dt>Philips Hue</dt><dd>Lampen und Farben über die Bridge</dd></div><div><dt>WLED und Tasmota</dt><dd>LED-Streifen und selbst gebaute Geräte</dd></div><div><dt>Home Assistant</dt><dd>Alles, was dort schon eingerichtet ist</dd></div></dl></div>
+  <figure class="bild"><img src="/seite/bild-zuhause.jpg" width="1280" height="800" loading="lazy" alt="Zuhause-App mit Lampen, Heizung und Rollos nach Räumen"></figure>
+</section>
+
+<section class="ladenbox" id="laden">
+  <div><h2>In zwei Minuten an der Wand.</h2>
+    <ol><li>Lade die Datei und öffne sie.</li><li>Windows warnt dich, weil diese Testversion noch keine bezahlte Signatur hat. Klick auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“.</li><li>Ayvo OS startet und fragt nach deinem Namen und deinem Ort. Mit F11 füllt es den ganzen Bildschirm.</li></ol></div>
+  <div class="ladenkarte"><img src="/app-icon.png" width="88" height="88" alt=""><b>Ayvo OS __VERSION__</b><span>Windows 10 und 11, 64 Bit, __GROESSE__ MB</span>
+    <a class="pill weiss gross nurpc" href="/laden/__DATEI__" download>Für Windows laden</a><a class="pill weiss gross nurhandy" href="/probe">Im Browser ausprobieren</a>
+    <details><summary>Prüfsumme ansehen</summary><code>__SUMME__</code></details></div>
+</section>
+
+<section class="fragen" id="fragen"><h2>Fragen</h2>
+  <details><summary>Kostet das etwas?</summary><p>Nein. Das ist eine Testversion.</p></details>
+  <details><summary>Muss ich dafür ein Konto anlegen?</summary><p>Nein. Alles, was du einrichtest, liegt auf deinem Gerät.</p></details>
+  <details><summary>Was geht ohne Internet?</summary><p>Geräte im WLAN, Szenen, Abläufe, Wecker, Timer, Listen und die Sprachsteuerung. Radio, Wetter und die Steuerung von unterwegs brauchen Internet.</p></details>
+  <details><summary>Kann jemand per Sprache meine Tür öffnen?</summary><p>Nein. Türschlösser lassen sich per Sprache, durch Abläufe und von Gästen nur abschließen. Aufschließen geht nur mit langem Drücken auf dem Display oder auf deinem eigenen Handy.</p></details>
+  <details><summary>Wie werde ich es wieder los?</summary><p>In Windows unter Einstellungen, Apps, Ayvo OS, Deinstallieren.</p></details>
+</section>
+</main>
+<footer><img src="/geist.svg" alt="" width="26" height="26"><span>Ayvo OS ist ein Projekt des Ayvo Teams.</span><a href="https://ayvo-home.eu" rel="noopener">ayvo-home.eu</a><a href="/lizenzen.txt">Lizenzen</a></footer>
+<script type="module" src="/seite/seite.js"></script>
+</body>
+</html>

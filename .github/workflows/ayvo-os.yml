@@ -1,0 +1,53 @@
+# Baut den Installer von Ayvo OS und probiert ihn auf einem echten Windows aus.
+name: Ayvo OS
+on:
+  push:
+    branches: [claude/project-thread-ghyb89]
+    paths: ['ayvo-os/**', '.github/workflows/ayvo-os.yml']
+permissions:
+  contents: read
+concurrency: { group: ayvo-os, cancel-in-progress: true }
+defaults:
+  run: { working-directory: ayvo-os }
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --os=win32 --cpu=x64 --ignore-scripts
+      - run: npm run check && npm test
+      - run: node scripts/fern-echt.js
+        continue-on-error: true
+      - run: node scripts/installer-bauen.js Ayvo-OS-Setup.exe
+      - uses: actions/upload-artifact@v4
+        with: { name: installer, path: ayvo-os/Ayvo-OS-Setup.exe, compression-level: 0, retention-days: 3 }
+  windows:
+    needs: bauen
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: installer, path: ayvo-os }
+      - name: Installieren
+        shell: pwsh
+        run: |
+          Start-Process -Wait .\Ayvo-OS-Setup.exe -ArgumentList '/S'
+          Get-ChildItem "$env:LOCALAPPDATA\Programs\Ayvo OS" | Select-Object Name, Length
+          Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Ayvo OS.lnk"
+      - name: Starten und ausprobieren
+        shell: pwsh
+        run: node scripts/windows-test.js "$env:LOCALAPPDATA\Programs\Ayvo OS\Ayvo OS.exe"
+      - name: Deinstallieren
+        shell: pwsh
+        run: |
+          Start-Process -Wait "$env:LOCALAPPDATA\Programs\Ayvo OS\Deinstallieren.exe" -ArgumentList '/S'; Start-Sleep 8
+          if (Test-Path "$env:LOCALAPPDATA\Programs\Ayvo OS\Ayvo OS.exe") { throw 'Noch da' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: bilder, path: ayvo-os/*.png, retention-days: 3 }

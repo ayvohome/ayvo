@@ -1,0 +1,5 @@
+/* Eigene Fotos bleiben im Speicher dieses Geräts und werden nirgends hochgeladen. */
+const db = () => new Promise((ok, nein) => { const r = indexedDB.open('ayvo-fotos', 1); r.onupgradeneeded = () => r.result.createObjectStore('f', { keyPath: 'id', autoIncrement: true }); r.onsuccess = () => ok(r.result); r.onerror = () => nein(r.error); });
+const tu = async (art, f) => { const d = await db(); return new Promise((ok, nein) => { const t = d.transaction('f', art), r = f(t.objectStore('f')); t.oncomplete = () => { d.close(); ok(r.result); }; t.onerror = () => nein(t.error); }); };
+export const hole = () => tu('readonly', s => s.getAll()).then(l => l.reverse()).catch(() => []); export const weg = id => tu('readwrite', s => s.delete(id));
+export async function dazu(datei) { const b = await createImageBitmap(datei), k = Math.min(1, 2200 / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = b.width * k; c.height = b.height * k; c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); const bild = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .86)); return tu('readwrite', s => s.add({ b: bild, am: Date.now() })); }

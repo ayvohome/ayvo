@@ -1,0 +1,2 @@
+class Mikro extends AudioWorkletProcessor { constructor() { super(); this.b = new Int16Array(3200); this.n = 0; } process([e]) { const k = e[0]; if (k) for (let i = 0; i < k.length; i++) { this.b[this.n++] = Math.max(-1, Math.min(1, k[i])) * 32767; if (this.n === 3200) { const c = this.b.slice(); this.port.postMessage(c.buffer, [c.buffer]); this.n = 0; } } return true; } }
+registerProcessor('mikro', Mikro);

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1224">
+<meta name="robots" content="noindex">
+<title>Ayvo OS</title>
+<link rel="icon" href="/geist.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/app-icon.png">
+<link rel="manifest" href="/app.webmanifest">
+<link rel="preload" href="/schrift/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/os.css">
+<link rel="stylesheet" href="/css/apps.css">
+</head>
+<body>
+<div id="himmel" aria-hidden="true"><canvas id="luft"></canvas><img id="foto" alt="" hidden><div id="land"></div><div id="schleier"></div></div>
+<header id="leiste"></header>
+<main id="heim" aria-label="Startbildschirm"></main>
+<nav id="dock" aria-label="Dock"></nav>
+<section id="fenster" hidden></section>
+<div id="untertitel" aria-live="off"></div>
+<section id="zentrum" aria-label="Kontrollzentrum" hidden></section>
+<section id="ruhe" hidden></section>
+<div id="blatt" hidden></div>
+<section id="stimme" hidden></section>
+<section id="klingel" hidden></section>
+<section id="anfang" hidden></section>
+<div id="nacht" aria-hidden="true"></div>
+<div id="hinweis" role="status"></div>
+<script type="module" src="/js/start.js"></script>
+</body>
+</html>

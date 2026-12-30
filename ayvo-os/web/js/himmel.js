@@ -1,0 +1,54 @@
+/* Der Hintergrund ist kein Bild. Er zeigt den Himmel über deinem Ort: echte Sonnenhöhe, echtes Wetter.
+   Am Horizont steht dein Haus. Jedes Fenster ist ein Raum und leuchtet in der Farbe seiner Lampen. */
+import { V, bei } from './verbindung.js'; import { $ } from './dom.js'; import { sonnenhoehe, farbeZuRgb } from '../kern/hilfe.js';
+const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}', FS = `precision mediump float;uniform vec2 r;uniform float t,wolke,regen,schnee,nebel,nacht,blitz;uniform vec3 oben,mitte,unten;uniform vec2 sonne;uniform vec3 glut;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+vec2(3.1,1.7);a*=.5;}return s;}
+void main(){vec2 u=gl_FragCoord.xy/r;float a=r.x/r.y;vec2 q=vec2(u.x*a,u.y);
+vec3 c=u.y>.45?mix(mitte,oben,smoothstep(.45,1.,u.y)):mix(unten,mitte,smoothstep(.12,.45,u.y));
+vec2 so=vec2(sonne.x*a,sonne.y);float d=distance(q,so);c+=glut*(exp(-d*3.2)*.55+exp(-d*11.)*.5);
+if(nacht>.02){vec2 g=q*70.;vec2 i=floor(g);float z=h(i);if(z>.965){vec2 o=vec2(h(i+3.),h(i+7.))*.6+.2;float s=smoothstep(.11,0.,distance(fract(g),o));c+=s*nacht*(1.-wolke)*(.45+.55*sin(t*.7+z*400.))*vec3(.85,.9,1.);}
+ vec2 mo=vec2(a*.74,.8);float md=distance(q,mo);float m=smoothstep(.036,.034,md)*smoothstep(.030,.036,distance(q,mo+vec2(.017,.012)));c+=nacht*(1.-wolke*.8)*(m*.95+exp(-md*9.)*.13)*vec3(.95,.95,1.);}
+float f=fbm(vec2(q.x*1.7+t*.012,q.y*3.4-t*.002)),dicht=smoothstep(.78-wolke*.5,1.05-wolke*.42,f+.12*n(q*7.+t*.03));dicht*=smoothstep(.08,.4,u.y);
+vec3 wf=mix(mix(unten,vec3(1.),.45),mix(oben,mitte,.5),.35+.4*wolke);wf=mix(wf,wf*.32,nacht*.75);wf*=1.-.38*regen;c=mix(c,wf,dicht*(.35+.6*wolke));
+c=mix(c,mix(unten,vec3(dot(unten,vec3(.33)))+.06,.5),nebel*(.35+.5*fbm(vec2(q.x*2.+t*.03,q.y*5.)))*smoothstep(1.1,.0,u.y));
+if(regen>.01){for(int k=0;k<3;k++){float s=22.+float(k)*17.;vec2 g=vec2(q.x*s+q.y*s*.12,q.y*s*.12+t*(1.9+float(k)*.5));vec2 i=floor(g);float z=h(i+float(k)*9.);vec2 w=fract(g);float l=smoothstep(.05,.0,abs(w.x-z))*smoothstep(0.,.5,w.y)*smoothstep(1.,.75,w.y);c+=l*step(1.-regen*.75,h(i+5.))*vec3(.5,.58,.7)*.26;}}
+if(schnee>.01){for(int k=0;k<4;k++){float s=9.+float(k)*6.;vec2 g=vec2(q.x*s+sin(t*.35+float(k)*2.)*.5,q.y*s+t*(.42+.13*float(k)));vec2 i=floor(g);vec2 o=vec2(h(i+1.),h(i+2.))*.7+.15;c+=smoothstep(.09,.02,distance(fract(g),o))*step(1.-schnee*.55,h(i+4.))*(.75-.1*float(k));}}
+c+=blitz*vec3(.7,.75,1.)*smoothstep(.2,1.,u.y);c+=(h(gl_FragCoord.xy+fract(t))-.5)/170.;gl_FragColor=vec4(c,1.);}`;
+/* Himmelsfarben nach Sonnenhöhe in Grad: oben, Mitte, Horizont, Glut */
+const F = [[-18, '#050915', '#0a1430', '#142347', '#000000'], [-9, '#0a1330', '#1a2a5c', '#3c4279', '#2a1a38'], [-3, '#1b2c62', '#5b588f', '#d98a72', '#a0482a'], [1, '#33569a', '#a48fae', '#ffb27a', '#e0702e'], [8, '#3f78c4', '#8fb3dc', '#f6d6ac', '#b88a4c'], [22, '#2f74cf', '#7bb0e8', '#cfe2f2', '#6f654c'], [60, '#2468c8', '#66a4e6', '#c4dcf2', '#6b6858']].map(([h, ...f]) => [h, f.map(x => farbeZuRgb(x).map(v => v / 255))]);
+const mix = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k), RUHIG = matchMedia('(prefers-reduced-motion:reduce)');
+export function farben(h) { let i = 0; while (i < F.length - 2 && h > F[i + 1][0]) i++; const k = Math.max(0, Math.min(1, (h - F[i][0]) / (F[i + 1][0] - F[i][0]))); return F[i][1].map((f, n) => mix(f, F[i + 1][1][n], k)); }
+let gl, u = {}, stand = {}, an = true, letzte = 0, blitz = 0;
+export function wetterJetzt() { const w = V.z?.wetter?.jetzt; return w ? w : { art: 'teils', stark: .4, wolken: 35 }; }
+export function hoehe(d = Date.now()) { const e = V.z?.einst.himmel; return { nacht: -25, morgen: 1.5, tag: 40, abend: -2.2 }[e] ?? sonnenhoehe(d, V.z?.ort?.lat ?? 50, V.z?.ort?.lon ?? 10); }
+function rechne() {
+  const h = hoehe(), w = wetterJetzt(), f = farben(h), wo = { klar: .06, teils: .42, wolken: .85, nebel: .6, regen: .92, schnee: .88, gewitter: 1 }[w.art] ?? .3, grau = Math.max(0, wo - .5) * 1.1, hell = c => { const m = (c[0] + c[1] + c[2]) / 3; return mix(c, [m * .93, m * .97, m * 1.05], grau).map(x => x * (1 - grau * .22)); };
+  stand = { oben: hell(f[0]), mitte: hell(f[1]), unten: hell(f[2]), glut: f[3].map(x => x * (1 - wo * .8)), wolke: wo, regen: w.art === 'regen' ? .35 + w.stark * .6 : w.art === 'gewitter' ? .95 : 0, schnee: w.art === 'schnee' ? .3 + w.stark * .6 : 0, nebel: w.art === 'nebel' ? 1 : 0, nacht: Math.max(0, Math.min(1, (-h - 3) / 9)), sonne: [.24, .16 + Math.max(-.12, Math.min(.66, h / 62))], gewitter: w.art === 'gewitter' };
+  const b = document.body; b.dataset.zeit = h < -4 ? 'nacht' : h < 6 ? 'rand' : 'tag'; b.style.setProperty('--grund', `rgb(${stand.unten.map(x => Math.round(x * 255 * .5))})`);
+}
+function bild(t) {
+  if (!an) return; requestAnimationFrame(bild); const takt = stand.regen || stand.schnee ? 33 : 66; if (t - letzte < takt || document.hidden) return; letzte = t; if (stand.gewitter && Math.random() < .004) blitz = 1; blitz *= .82; malen(t / 1000);
+}
+function malen(t) { const s = stand; gl.uniform2f(u.r, gl.canvas.width, gl.canvas.height); gl.uniform1f(u.t, t % 5000); for (const k of ['oben', 'mitte', 'unten', 'glut']) gl.uniform3fv(u[k], s[k]); gl.uniform2fv(u.sonne, s.sonne); for (const k of ['wolke', 'regen', 'schnee', 'nebel', 'nacht']) gl.uniform1f(u[k], s[k]); gl.uniform1f(u.blitz, blitz > .05 ? blitz * .5 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+function groesse() { const c = $('#luft'), k = Math.min(1, 900 / Math.max(innerWidth, innerHeight)); c.width = Math.round(innerWidth * k); c.height = Math.round(innerHeight * k); gl?.viewport(0, 0, c.width, c.height); if (gl) malen(performance.now() / 1000); land(); }
+/* Hügel und Haus als Zeichnung */
+function land() {
+  const W = innerWidth, H = innerHeight, hoch = W < H, y = H * (hoch ? .8 : .765), hx = hoch ? W * .5 : W * .305, k = hoch ? .74 : Math.max(.7, Math.min(1.35, H / 800)), r = V.z?.raeume?.filter(x => x !== 'Draußen') || [], huegel = (b, a, l, v) => { let p = `M0 ${H}V${b}`; for (let x = 0; x <= W + 20; x += 20) p += `L${x} ${(b + Math.sin(x / l + v) * a + Math.sin(x / l * 2.3 + v * 2) * a * .35).toFixed(1)}`; return p + `V${H}Z`; };
+  const baum = (x, s, yy = y) => `<path d="M${x} ${yy + 6}v${-14 * s}" stroke="var(--h3)" stroke-width="${2.5 * s}"/><path d="M${x - 11 * s} ${yy - 8 * s}L${x} ${yy - 46 * s}L${x + 11 * s} ${yy - 8 * s}Z"/>`;
+  const f = [[-58, -44], [-30, -44], [10, -44], [38, -44], [-44, -82], [-8, -82], [28, -82]].slice(0, 7);
+  $('#land').innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${huegel(y - 38, 20, 210, 1)}" fill="var(--h1)"/><path d="${huegel(y - 4, 15, 160, 3.4)}" fill="var(--h2)"/><g transform="translate(${hx} ${y + 4}) scale(${k})"><ellipse class="schein" cx="0" cy="-38" rx="150" ry="86"/><g fill="var(--h3)">${baum(-122, 1.25, 4)}${baum(-98, .85, 6)}${baum(116, 1.05, 5)}<path d="M-72 8V-66L-6 -118L72 -66V8Z"/><path d="M34 -118h13v32h-13z"/></g>${f.map(([x, yy], i) => `<rect class="fe" data-i="${i}" x="${x}" y="${yy + (i > 3 ? 4 : 0)}" width="19" height="${i > 3 ? 17 : 25}" rx="2"/>`).join('')}<path d="M-9 8V-17a9 9 0 0 1 0 0h0z" fill="none"/></g><path d="${huegel(y + 20, 11, 190, 5.2)}" fill="var(--h3)"/></svg>`; fenster(r);
+}
+function fenster(r = V.z?.raeume?.filter(x => x !== 'Draußen') || []) {
+  let summe = 0; document.querySelectorAll('#land .fe').forEach((e, i) => { const l = (V.z?.geraete || []).filter(g => g.art === 'licht' && g.an && !g.weg && g.raum === r[i]); if (!l.length) { e.style.fill = ''; e.style.filter = ''; return; } const m = Math.max(...l.map(g => g.kann?.hell ? g.hell : 100)) / 100, c = lichtfarbe(l.sort((a, b) => b.hell - a.hell)[0]); summe += m; e.style.fill = `rgb(${c.map(x => Math.round(x * (.45 + .55 * m)))})`; e.style.filter = `drop-shadow(0 0 ${4 + 9 * m}px rgb(${c}))`; }); const s = $('#land .schein'); if (s) s.style.opacity = Math.min(.5, summe * .13);
+}
+export function lichtfarbe(g) { if (g.farbe) return farbeZuRgb(g.farbe); const k = (g.ct ?? 75) / 100; return [255, Math.round(236 - 58 * k), Math.round(218 - 128 * k)]; }
+let bildUrl;
+async function eigen() { const f = $('#foto'), e = V.z?.einst.himmel; f.hidden = !['foto', 'eigen'].includes(e); $('#land').hidden = !f.hidden; if (f.hidden) return; if (e === 'eigen') { const { hole } = await import('./fotos.js'); const l = await hole(); if (!l.length) return; URL.revokeObjectURL(bildUrl); bildUrl = f.src = URL.createObjectURL(l[0].b); f.title = ''; } else tagesfoto(); }
+export let fotoInfo = ''; async function tagesfoto() { const d = new Date(), k = d.toISOString().slice(0, 10); let p; try { p = JSON.parse(localStorage.getItem('ayvo-foto')); } catch {} if (p?.k !== k) try { const r = await (await fetch(`https://api.wikimedia.org/feed/v1/wikipedia/en/featured/${k.replace(/-/g, '/')}`)).json(), i = r.image; p = { k, url: i.thumbnail.source.replace(/\/\d+px-/, '/1920px-'), info: [i.artist?.text, i.license?.type].filter(Boolean).join(', ') }; localStorage.setItem('ayvo-foto', JSON.stringify(p)); } catch { if (!p) return; } $('#foto').src = p.url; fotoInfo = p.info; }
+export function start() {
+  const c = $('#luft'); gl = c.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' }); if (gl) { const mach = (a, q) => { const s = gl.createShader(a); gl.shaderSource(s, q); gl.compileShader(s); return s; }, p = gl.createProgram(); gl.attachShader(p, mach(gl.VERTEX_SHADER, VS)); gl.attachShader(p, mach(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p); if (gl.getProgramParameter(p, gl.LINK_STATUS)) { gl.useProgram(p); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, 'p'); const pl = gl.getAttribLocation(p, 'p'); gl.enableVertexAttribArray(pl); gl.vertexAttribPointer(pl, 2, gl.FLOAT, false, 0, 0); for (const k of ['r', 't', 'wolke', 'regen', 'schnee', 'nebel', 'nacht', 'blitz', 'oben', 'mitte', 'unten', 'sonne', 'glut']) u[k] = gl.getUniformLocation(p, k); } else { console.error(gl.getProgramInfoLog(p)); gl = null; } }
+  c.addEventListener('webglcontextlost', e => { e.preventDefault(); an = false; }); rechne(); groesse(); addEventListener('resize', groesse); setInterval(() => { rechne(); if (RUHIG.matches && gl) malen(1); }, 60000); eigen();
+  bei(neu => { if (neu.some(n => ['wetter', 'ort', 'einst'].includes(n))) { rechne(); eigen(); if (gl) malen(performance.now() / 1000); } if (neu.includes('raeume')) land(); if (neu.includes('geraete')) fenster(); }); if (!gl) { c.hidden = true; return; } if (RUHIG.matches) malen(1); else requestAnimationFrame(bild);
+}

@@ -1,0 +1,6 @@
+/* Dezente Untertitel: die Zeile, die gerade gesungen wird, leise am unteren Rand. */
+import { V, bei } from './verbindung.js'; import { $, s } from './dom.js';
+export function position() { const r = V.z?.radio; return r?.spielt && r.titelSeit && r.lied?.zeilen?.length ? Date.now() - r.titelSeit - (r.vorlauf || 0) + (r.versatz || 0) : null; }
+export function zeile() { const p = position(); if (p === null) return null; const z = V.z.radio.lied.zeilen, d = V.z.radio.lied.dauer || z.at(-1)[0] + 9000; if (p < 0 || p > d + 6000) return null; let i = -1; while (i + 1 < z.length && z[i + 1][0] <= p) i++; return { i, jetzt: z[i]?.[1] || '', gleich: z[i + 1]?.[1] || '', bis: z[i + 1]?.[0] - p }; }
+let alt = '', uhr; const wer = new Set(); export const beiZeile = f => { wer.add(f); return () => wer.delete(f); };
+function lauf() { clearTimeout(uhr); const z = zeile(), an = V.z?.einst.untertitel && z?.jetzt, e = $('#untertitel'), k = an ? z.i + z.jetzt : ''; if (k !== alt) { alt = k; e.innerHTML = an ? `<p>${s(z.jetzt)}</p>` : ''; document.body.classList.toggle('mit-text', !!an); wer.forEach(f => f(z)); } if (V.z?.radio.spielt && V.z.radio.titelSeit) uhr = setTimeout(lauf, 180); } bei(n => { if (n.includes('radio') || n.includes('einst')) lauf(); });

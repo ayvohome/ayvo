@@ -1,0 +1,7 @@
+/* Sätze, die Ayvo ohne KI und ohne Internet verstehen muss. */
+import test from 'node:test'; import assert from 'node:assert/strict'; import { Zentrale } from '../kern/zentrale.js'; import { verstehe } from '../kern/verstehen.js';
+const z = new Zentrale({ netz: { json: async () => ({}), text: async () => '' } }), jetzt = new Date(2026, 11, 30, 15, 0).getTime(), tu = s => verstehe(s, z.sicht(), jetzt)?.tu || []; z.stopp();
+const F = [['Mach das Licht im Wohnzimmer aus', 'geraet.setzen'], ['Mach es im Wohnzimmer gemütlich', 'szene.los'], ['Gute Nacht', 'szene.los'], ['Mach es bitte ein bisschen gemütlich hier', 'szene.los'], ['Filmabend starten', 'szene.los'], ['Weck mich morgen um halb sieben mit Radio', 'wecker.speichern'], ['Stell einen Timer auf 10 Minuten', 'timer.neu'], ['Setz Milch und Eier auf die Liste', 'liste.dazu'], ['Spiel was aus Brasilien', 'musik.suche'], ['Spiel Radio Bob', 'musik.suche'], ['Musik leiser', 'musik.laut'], ['Mach in zehn Minuten alle Lichter aus', 'spaeter']];
+for (const [s, art] of F) test(s, () => { const l = tu(s); assert(l.some(x => x[0] === art), JSON.stringify(l)); });
+test('halb sieben ist 6:30', () => { const w = tu('Weck mich morgen um halb sieben')[0][1]; assert.deepEqual([w.h, w.m], [6, 30]); });
+test('Szenen schnappen keine anderen Sätze weg', () => { for (const s of ['Mach morgen um 7 das Licht im Wohnzimmer an', 'Wer hat die gute Nacht Geschichte erfunden', 'Mach das Licht in der Küche heller']) assert(!tu(s).some(x => x[0] === 'szene.los'), s); });

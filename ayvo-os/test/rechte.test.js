@@ -1,0 +1,19 @@
+/* Wer darf was: Gast, Handy, Stimme, Abläufe und KI. */
+import test from 'node:test'; import assert from 'node:assert/strict'; import { Zentrale } from '../kern/zentrale.js'; import { zerlege } from '../kern/ki.js'; import podcast from '../api/podcast.js';
+const bau = (antwort = '') => new Zentrale({ netz: { json: async () => ({}), text: async () => '' }, ki: async () => ({ choices: [{ message: { content: antwort } }] }) }), tuer = z => z.alle().find(x => x.art === 'schloss'), GAST = { art: 'gast', name: 'Gast' }, HANDY = { art: 'voll', name: 'Handy' };
+test('Türen: nur mit dem Finger auf, zu geht immer', async () => {
+  const z = bau(), t = tuer(z), auf = { id: t.id, an: false, bestaetigt: true }; await assert.rejects(z.befehl('geraet.setzen', auf, GAST)); await assert.rejects(z.befehl('geraet.setzen', auf, { ...HANDY, stimme: true })); await assert.rejects(z.befehl('geraet.setzen', auf, { art: 'display', auto: true })); await assert.rejects(z.befehl('geraet.setzen', { id: t.id, an: false }, HANDY)); assert.equal(t.an, true);
+  for (const s of ['Schließ die Haustür auf', 'Mach die Haustür auf', 'Haustür entsperren', 'Entriegel die Haustür']) await z.befehl('ayvo.frage', { text: s }); assert.equal(t.an, true); await z.befehl('geraet.setzen', auf, HANDY); assert.equal(t.an, false); await z.befehl('geraet.setzen', { id: t.id, an: true }, GAST); assert.equal(t.an, true); z.stopp();
+});
+test('Gast sieht und darf nur das Nötige', async () => {
+  const z = bau(); await z.befehl('liste.dazu', { text: 'GEHEIM' }); await z.befehl('einst.setzen', { name: 'NAME' }); const o = JSON.stringify(z.offen(GAST)); assert(!/GEHEIM|NAME/.test(o)); for (const n of ['liste.neu', 'einst.setzen', 'wecker.speichern', 'ablauf.speichern', 'handy.code', 'ki.einrichten', 'geraete.suchen', 'system.zuruecksetzen', 'ha.verbinden']) await assert.rejects(z.befehl(n, {}, GAST), /Gast/, n);
+  for (const n of ['handy.code', 'ki.einrichten', 'ha.verbinden', 'system.zuruecksetzen']) await assert.rejects(z.befehl(n, {}, HANDY), /Display/, n); for (const n of ['constructor', '__proto__', 'toString', 'gibtsnicht']) await assert.rejects(z.befehl(n, {}), /kenne/); z.stopp();
+});
+test('KI schaltet, was erlaubt ist, und sonst nichts', async () => {
+  const z = bau('Mach ich.\nTUN: []'); const licht = z.alle().find(x => x.name === 'TV-Licht'), t = tuer(z), a = `Gemütlich, gern.\nTUN: ${JSON.stringify([['geraet.setzen', { id: licht.id, an: true, hell: 25 }], ['geraet.setzen', { id: t.id, an: false, bestaetigt: true }], ['system.zuruecksetzen', {}], ['handy.code', {}]])}`;
+  z.u.ki = async () => ({ choices: [{ message: { content: a } }] }); await z.befehl('ki.einrichten', { url: 'http://192.168.1.5:11434/v1', modell: 'test' }); const r = await z.befehl('ayvo.frage', { text: 'Ich hätte es heute Abend gern irgendwie kuschelig für den Besuch meiner Tante' }); assert.equal(licht.hell, 25); assert.equal(licht.an, true); assert.equal(t.an, true); assert(r.text); assert(!r.text.includes('TUN')); assert.deepEqual(zerlege('Ok\nTUN: kaputt').tu, []); z.stopp();
+});
+test('Podcast-Schnittstelle lässt keine fremden Adressen und keine Flut zu', async () => {
+  const ruf = async (url, ip = '1.2.3.4', method = 'GET') => { const r = { h: {}, setHeader(k, v) { this.h[k] = v; }, end(t) { this.t = t; } }; await podcast({ method, url, headers: { 'x-real-ip': ip } }, r); return r; }, still = console.error; console.error = () => {};
+  assert.equal((await ruf('/api/podcast?id=http://127.0.0.1')).statusCode, 400); assert.equal((await ruf('/api/podcast')).statusCode, 400); assert.equal((await ruf('/api/podcast?q=' + 'x'.repeat(99))).statusCode, 400); assert.equal((await ruf('/api/podcast?q=a', '1.2.3.4', 'POST')).statusCode, 405); let n = 0; for (let i = 0; i < 40; i++) if ((await ruf('/api/podcast?q=a', '9.9.9.9')).statusCode === 429) n++; assert.equal(n, 10); console.error = still;
+});

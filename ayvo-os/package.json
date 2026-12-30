@@ -1,0 +1,28 @@
+{
+  "name": "ayvo-os",
+  "productName": "Ayvo OS",
+  "version": "3.0.0",
+  "description": "Das Betriebssystem fürs Ayvo Zuhause",
+  "author": "Ayvo Team",
+  "type": "module",
+  "private": true,
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "app": "electron .",
+    "test": "node --test test/*.test.js",
+    "check": "node scripts/check.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "ical.js": "^2.2.1",
+    "sherpa-onnx-node": "^2.0.4"
+  },
+  "devDependencies": {
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0",
+    "qrcode-generator": "^2.0.4"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "appId": "eu.ayvo-home.os", "productName": "Ayvo OS", "copyright": "Ayvo Team", "npmRebuild": false, "nodeGypRebuild": false,
+  "directories": { "output": "fertig", "buildResources": "bau" },
+  "files": ["electron/**", "kern/**", "server/**", "web/**", "package.json", "LIZENZEN.md", "node_modules/**", "!node_modules/sherpa-onnx-{linux,darwin}*/**", "!node_modules/**/*.{md,map,ts}", "!node_modules/qrcode-generator/**"],
+  "extraResources": [{ "from": "sprache", "to": "sprache" }], "asarUnpack": ["node_modules/sherpa-onnx-*/**"], "electronLanguages": ["de", "en-US"], "compression": "normal",
+  "electronFuses": { "runAsNode": true, "enableNodeOptionsEnvironmentVariable": false, "enableNodeCliInspectArguments": false, "enableCookieEncryption": true, "onlyLoadAppFromAsar": true },
+  "win": { "target": [{ "target": "dir", "arch": "x64" }], "icon": "bau/icon.png", "signAndEditExecutable": true },
+  "linux": { "target": ["dir"], "icon": "bau/icon.png", "category": "Utility" }
+}
