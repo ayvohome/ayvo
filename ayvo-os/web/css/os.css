@@ -171,3 +171,5 @@ input,textarea{user-select:text;-webkit-user-select:text}
 @media (min-width:600px) and (max-width:899px){.widgets{grid-template-columns:repeat(4,minmax(0,1fr))}.apps{grid-template-columns:repeat(5,1fr)}}
 @media (max-width:899px) and (orientation:portrait){#schleier{background:linear-gradient(#0a1f4a66,#0a1f4a33 50%,#0004)!important}}
 @media (prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
+@media (min-width:600px){.w.auf4{grid-column:span 2}}@media (max-width:599px){.w.auf2{grid-column:span 2}}
+#anfang ul~.link{margin-left:18px}

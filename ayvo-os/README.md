@@ -3,7 +3,7 @@
 Das Betriebssystem für ein Ayvo-Zuhause. Läuft als Windows-App auf PC oder Wand-Tablet und lässt sich vom Handy aus überall steuern.
 
 ## Was drin ist
-- **Zuhause**: Shelly, Philips Hue, WLED, Tasmota und Home Assistant, dazu ein Beispiel-Zuhause zum Ausprobieren
+- **Zuhause**: Shelly, Philips Hue, WLED, Tasmota und Home Assistant
 - **Radio**: über 70.000 Sender, Globus, Länder, Richtungen, Podcasts, Klänge, mitlaufender Songtext
 - **Ayvo**: versteht Sprache ohne Internet, spricht, schaltet. Freie Gespräche über die Ayvo KI oder ein eigenes Modell
 - **Handy**: Code scannen, Webseite geht auf, verschlüsselt steuern, Gast-Rechte, Durchsagen

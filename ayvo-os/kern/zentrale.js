@@ -2,7 +2,7 @@
    Display, Handy, Sprache, KI und Abläufe gehen alle durch dieselbe Tür: befehl(name, daten, wer).
    Hier wird geprüft, wer was darf. Dieselbe Datei läuft im Gerät und in der Browser-Vorschau. */
 import { neueId, grenze, kurz, kopie, Fehler, sonnenzeiten, tagKey } from './hilfe.js';
-import { MARKEN, DEMO, erkenne, hueGeraete, haGeraet } from './marken.js';
+import { MARKEN, erkenne, hueGeraete, haGeraet } from './marken.js';
 import { verstehe, norm, sprechDauer, treffer } from './verstehen.js';
 import * as Radio from './radio.js';
 import * as Wetter from './wetter.js';
@@ -19,8 +19,8 @@ const NUR_DISPLAY = new Set(['handy.code', 'handy.recht', 'handy.weg', 'ki.einri
 const AUTOMATISCH = new Set(['geraet.setzen', 'alles.aus', 'szene.los', 'musik.spiel', 'musik.suche', 'musik.podcast', 'musik.play', 'musik.pause', 'musik.laut', 'musik.klang', 'durchsage', 'timer.neu', 'liste.dazu', 'wecker.speichern', 'ablauf.speichern', 'app.oeffnen']);
 
 export const STANDARD = () => ({
-  einst: { name: '', fertig: false, demo: true, thema: 'auto', himmel: 'echt', uhr: 'duenn', schlaf: 5, stimme: true, antwort: true, untertitel: true, nachtAn: true, nachtVon: 22, nachtBis: 7, hell: 100, urlaub: false, haZu: false, kiAn: false, kiUrl: '', kiModell: '', fernAn: false, start: null, dock: ['zuhause', 'radio', 'ayvo', 'uhr'], widgets: ['wetter', 'zuhause', 'radio', 'szenen', 'uhr', 'listen', 'kalender', 'energie'] },
-  ort: null, raeume: RAEUME.slice(), geraete: [], demo: kopie(DEMO), wetter: null,
+  einst: { name: '', fertig: false, thema: 'auto', himmel: 'echt', uhr: 'duenn', schlaf: 5, stimme: true, antwort: true, untertitel: true, nachtAn: true, nachtVon: 22, nachtBis: 7, hell: 100, urlaub: false, haZu: false, kiAn: false, kiUrl: '', kiModell: '', fernAn: false, start: null, dock: ['zuhause', 'radio', 'ayvo', 'uhr'], widgets: ['wetter', 'zuhause', 'radio', 'szenen', 'uhr', 'listen', 'kalender', 'energie'] },
+  ort: null, raeume: RAEUME.slice(), geraete: [], wetter: null,
   szenen: [
     { id: 's-morgen', name: 'Guten Morgen', icon: 'morgen', licht: { hell: 80, ct: 45 }, rollladen: 100, musik: 'an' }, { id: 's-gemuetlich', name: 'Gemütlich', icon: 'sofa', licht: { hell: 35, ct: 95 } },
     { id: 's-film', name: 'Filmabend', icon: 'film', licht: { hell: 8, ct: 100 }, rollladen: 0, musik: 'aus' }, { id: 's-nacht', name: 'Gute Nacht', icon: 'mond', licht: 'aus', rollladen: 0, musik: 'aus' }],
@@ -34,7 +34,7 @@ const finde = (l, id, was) => { const x = l.find(y => y.id === id); if (!x) thro
 export class Zentrale {
   /* umwelt: { netz, heim, ki, speichern(stand, geheim), suche(), ics(text), webseite } */
   constructor(umwelt, stand, geheim) {
-    this.u = umwelt; const s = STANDARD(); this.z = { ...s, ...(stand || {}) }; this.z.einst = { ...s.einst, ...(stand?.einst || {}) }; this.z.radio = { ...s.radio, ...(stand?.radio || {}), spielt: false, fehler: '', lied: null, titel: '' }; this.z.klingelt = [];
+    this.u = umwelt; const s = STANDARD(); this.z = { ...s, ...(stand || {}) }; this.z.einst = { ...s.einst, ...(stand?.einst || {}) }; this.z.radio = { ...s.radio, ...(stand?.radio || {}), spielt: false, fehler: '', lied: null, titel: '' }; this.z.klingelt = []; delete this.z.demo; delete this.z.einst.demo;
     this.geheim = { hue: {}, ha: null, ki: '', handys: {}, raum: '', ...(geheim || {}) }; this.hoerer = new Set(); this.neu = new Set(); this.setzt = new Map(); this.minute = 0;
   }
   bei(f) { this.hoerer.add(f); return () => this.hoerer.delete(f); }
@@ -45,13 +45,13 @@ export class Zentrale {
   }
   sichern() { return this.u.speichern?.(this.z, this.geheim); }
   ereignis(e) { this.hoerer.forEach(f => f([], e)); }
-  alle() { return this.z.einst.demo ? [...this.z.geraete, ...this.z.demo] : this.z.geraete; }
-  sicht() { return { ...this.z, geraete: this.alle(), demo: undefined }; }
+  alle() { return this.z.geraete; }
+  sicht() { return this.z; }
   /* Was ein Client sehen darf. Schlüssel verlassen das Gerät nie. */
   offen(wer = DISPLAY, nur = null) {
-    const { demo, geraete, ...z } = this.z, r = { ...z, geraete: this.alle().map(({ ref, ...g }) => g), hatKi: !!this.geheim.ki || !!z.einst.kiUrl, hatHa: !!this.geheim.ha, version: VERSION, kann: this.u.kann || {} };
-    if (wer.art === 'gast') { for (const k of ['handys', 'chat', 'notizen', 'listen', 'kalender', 'ablaeufe', 'wecker', 'meldungen', 'spaeter', 'ort']) r[k] = STANDARD()[k]; r.einst = { ...STANDARD().einst, fertig: true, name: '', demo: z.einst.demo, thema: z.einst.thema, untertitel: z.einst.untertitel }; r.energie = STANDARD().energie; }
-    return nur ? Object.fromEntries([...new Set(nur.map(k => k === 'demo' ? 'geraete' : k))].filter(k => k in r).map(k => [k, r[k]])) : r;
+    const { geraete, ...z } = this.z, r = { ...z, geraete: this.alle().map(({ ref, ...g }) => g), hatKi: !!this.geheim.ki || !!z.einst.kiUrl, hatHa: !!this.geheim.ha, version: VERSION, kann: this.u.kann || {} };
+    if (wer.art === 'gast') { for (const k of ['handys', 'chat', 'notizen', 'listen', 'kalender', 'ablaeufe', 'wecker', 'meldungen', 'spaeter', 'ort']) r[k] = STANDARD()[k]; r.einst = { ...STANDARD().einst, fertig: true, name: '', thema: z.einst.thema, untertitel: z.einst.untertitel }; r.energie = STANDARD().energie; }
+    return nur ? Object.fromEntries([...new Set(nur)].filter(k => k in r).map(k => [k, r[k]])) : r;
   }
   async befehl(name, daten = {}, wer = DISPLAY) {
     if (!Object.hasOwn(BEFEHLE, name)) throw new Fehler('Das kenne ich nicht.'); if (wer.art === 'gast' && !GAST.has(name)) throw new Fehler('Als Gast darfst du das nicht.'); if (wer.art !== 'display' && NUR_DISPLAY.has(name)) throw new Fehler('Das geht nur direkt am Display.');
@@ -68,7 +68,7 @@ export class Zentrale {
     if (typeof was.an === 'boolean') d.an = was.an; if (was.hell != null && g.kann?.hell) { d.hell = Math.round(grenze(was.hell, 0, 100)); d.an = d.hell > 0; if (!d.hell) delete d.hell; }
     if (was.farbe && g.kann?.farbe && /^#[0-9a-f]{6}$/i.test(was.farbe)) { d.farbe = was.farbe.toLowerCase(); d.an = true; } if (was.ct != null && g.kann?.ct) { d.ct = Math.round(grenze(was.ct, 0, 100)); d.an = true; }
     if (was.soll != null && g.art === 'thermostat') { d.soll = Math.round(grenze(was.soll, 5, 30) * 2) / 2; d.an = true; } if (g.art === 'rollladen') { if (was.pos != null) d.pos = Math.round(grenze(was.pos, 0, 100)); if (was.stopp === true) d.stopp = true; delete d.an; }
-    if (!Object.keys(d).length) return; const { stopp, ...stand } = d; Object.assign(g, stand); if (d.ct != null && !d.farbe) g.farbe = null; if (g.kann?.hell && g.an && !g.hell) g.hell = 100; if (g.marke === 'demo' && g.nenn) g.watt = g.an ? g.nenn : 0; this.setzt.set(g.id, Date.now()); this.merke('geraete');
+    if (!Object.keys(d).length) return; const { stopp, ...stand } = d; Object.assign(g, stand); if (d.ct != null && !d.farbe) g.farbe = null; if (g.kann?.hell && g.an && !g.hell) g.hell = 100; this.setzt.set(g.id, Date.now()); this.merke('geraete');
     if (d.an !== undefined && d.an !== vorher.an) this.geschaltet(g);
     try { await MARKEN[g.marke].setzen(g, d, this.heim()); g.weg = false; } catch (e) { Object.assign(g, vorher); g.weg = true; this.merke('geraete'); throw new Fehler(g.name + ' antwortet nicht. Ist es am Strom und im WLAN?'); }
   }
@@ -84,7 +84,7 @@ export class Zentrale {
     } finally { this.fragt = false; } if (JSON.stringify(this.z.geraete) !== alt) this.merke('geraete');
   }
   geschaltet(g) { const an = g.art === 'sensor' ? !!g.wert : !!g.an; for (const a of this.z.ablaeufe) if (a.an && a.wenn.art === 'geraet' && a.wenn.id === g.id && (a.wenn.ist === 'an') === an && this.jetzt - (a.zuletzt || 0) > 5000) this.laufe(a); }
-  nimm(liste) { let n = 0; for (const g of liste) { const da = this.z.geraete.find(x => x.id === g.id); if (da) { da.ref = g.ref; da.kann = g.kann; continue; } if (this.z.geraete.length >= 300) break; this.z.geraete.push({ raum: '', an: false, hell: 100, ...g }); if (g.raum && !this.z.raeume.includes(g.raum) && this.z.raeume.length < 40) this.z.raeume.push(g.raum); n++; } if (n && this.z.einst.demo) this.z.einst.demo = false; this.merke('geraete', 'raeume', 'einst'); this.abfragen(); return n; }
+  nimm(liste) { let n = 0; for (const g of liste) { const da = this.z.geraete.find(x => x.id === g.id); if (da) { da.ref = g.ref; da.kann = g.kann; continue; } if (this.z.geraete.length >= 300) break; this.z.geraete.push({ raum: '', an: false, hell: 100, ...g }); if (g.raum && !this.z.raeume.includes(g.raum) && this.z.raeume.length < 40) this.z.raeume.push(g.raum); n++; } this.merke('geraete', 'raeume', 'einst'); this.abfragen(); return n; }
 
   /* ---------- Szenen und Abläufe ---------- */
   async szene(s, wer) {
@@ -228,7 +228,7 @@ const BEFEHLE = {
   async 'durchsage'(d, wer) { const t = text(d.text, 240, 'Der Text'); this.ereignis({ art: 'durchsage', text: t, von: wer.name || 'Handy' }); if (!wer.auto) this.melde('handy', 'Nachricht von ' + (wer.name || 'Handy'), t); },
   async 'meldung.weg'(d) { this.z.meldungen = d.alle ? [] : this.z.meldungen.filter(m => m.id !== d.id); this.merke('meldungen'); },
   async 'einst.setzen'(d) {
-    const e = this.z.einst, B = ['fertig', 'demo', 'stimme', 'antwort', 'untertitel', 'nachtAn', 'urlaub'], W = { thema: ['auto', 'hell', 'dunkel'], himmel: ['echt', 'nacht', 'morgen', 'tag', 'abend', 'foto', 'eigen'], uhr: ['duenn', 'fett', 'breit', 'zeiger'] }, N = { schlaf: [0, 120], nachtVon: [0, 23], nachtBis: [0, 23], hell: [10, 100] };
+    const e = this.z.einst, B = ['fertig', 'stimme', 'antwort', 'untertitel', 'nachtAn', 'urlaub'], W = { thema: ['auto', 'hell', 'dunkel'], himmel: ['echt', 'nacht', 'morgen', 'tag', 'abend', 'foto', 'eigen'], uhr: ['duenn', 'fett', 'breit', 'zeiger'] }, N = { schlaf: [0, 120], nachtVon: [0, 23], nachtBis: [0, 23], hell: [10, 100] };
     for (const k in d) { if (B.includes(k)) e[k] = !!d[k]; else if (W[k]) { if (W[k].includes(d[k])) e[k] = d[k]; } else if (N[k]) e[k] = Math.round(grenze(d[k], ...N[k])); else if (k === 'name') e.name = kurz(d.name, 24); else if (k === 'dock' || k === 'widgets') e[k] = (Array.isArray(d[k]) ? d[k] : []).map(x => kurz(x, 20)).slice(0, k === 'dock' ? 6 : 16); } this.merke('einst', 'geraete');
   },
   async 'handy.code'() { if (!this.fern) throw new Fehler('In der Vorschau kann man kein Handy verbinden. Das geht in der App.'); return this.fern.code(); }, async 'handy.recht'(d) { finde(this.z.handys, d.id, 'Das Handy').recht = d.recht === 'gast' ? 'gast' : 'voll'; this.fern?.neuAnmelden(d.id); this.merke('handys'); },

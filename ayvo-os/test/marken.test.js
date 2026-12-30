@@ -3,7 +3,7 @@ process.env.AYVO_TEST = '1';
 import test from 'node:test'; import assert from 'node:assert/strict'; import http from 'node:http';
 const { Zentrale } = await import('../kern/zentrale.js'), { heim, privat } = await import('../server/netz.js'), { erkenne } = await import('../kern/marken.js');
 async function geraet(antworten) { const log = [], s = http.createServer(async (q, r) => { let b = ''; for await (const x of q) b += x; const e = { m: q.method, u: decodeURIComponent(q.url), b: b ? JSON.parse(b) : null, auth: q.headers.authorization }; log.push(e); const a = antworten(e); r.writeHead(a === undefined ? 404 : a?.code || 200, { 'content-type': 'application/json' }); r.end(JSON.stringify(a ?? {})); }); await new Promise(ok => s.listen(0, '127.0.0.1', ok)); return { ip: '127.0.0.1:' + s.address().port, log, zu: () => { s.close(); s.closeAllConnections(); } }; }
-async function haus(ips) { const z = new Zentrale({ heim, netz: { json: async () => ({}), text: async () => '' }, suche: async () => ({ ips, ha: [] }), ki: async () => ({}) }); await z.befehl('einst.setzen', { demo: false }); return z; }
+async function haus(ips) { const z = new Zentrale({ heim, netz: { json: async () => ({}), text: async () => '' }, suche: async () => ({ ips, ha: [] }), ki: async () => ({}) }); return z; }
 const bis = async (z, f) => { for (let i = 0; i < 100 && !f(); i++) { await z.abfragen(); await new Promise(ok => setTimeout(ok, 10)); } };
 const letzte = g => g.log.at(-1);
 
@@ -40,3 +40,4 @@ test('Home Assistant: Räume, Licht, Heizung, Schloss, Schlüssel bleibt geheim'
 });
 test('Fällt ein Gerät aus, springt der Stand zurück und die Meldung ist klar', async () => { const a = await geraet(e => e.u === '/json/info' ? { brand: 'WLED', mac: 'W2', name: 'Weg' } : { on: false, bri: 10 }), z = await haus([a.ip]); await z.befehl('geraete.suchen'); a.zu(); const l = z.alle()[0], war = l.an; await assert.rejects(z.befehl('geraet.setzen', { id: l.id, an: true }), /antwortet nicht/); assert.equal(l.an, war); assert.equal(l.weg, true); z.stopp(); });
 test('Private Adressen werden erkannt, das Heimnetz geht nicht ins Internet', async () => { for (const ip of ['127.0.0.1', '10.0.0.1', '192.168.1.1', '172.20.0.1', '169.254.169.254', '::1', 'fd00::1', '::ffff:127.0.0.1']) assert(privat(ip), ip); for (const ip of ['1.1.1.1', '2606:4700::1111']) assert(!privat(ip), ip); await assert.rejects(heim.json('http://1.1.1.1/')); assert.deepEqual(await erkenne('1.1.1.1', heim), []); });
+test('Ein neues Zuhause ist leer und Reste vom Beispiel-Zuhause verschwinden', () => { const z = new Zentrale({}, { demo: [{ id: 'demo-1' }], einst: { demo: true, name: 'A' } }); assert.equal(z.alle().length, 0); assert(!JSON.stringify(z.z).includes('demo')); z.stopp(); });

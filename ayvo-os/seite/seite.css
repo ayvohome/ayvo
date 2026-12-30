@@ -39,9 +39,9 @@ p{text-wrap:pretty}img{display:block;max-width:100%;height:auto}a{color:var(--ak
 ol{padding-left:1.3em}li+li{margin-top:10px}ol li::marker{color:var(--akz);font-weight:800}
 .bild{position:relative;margin:0;border-radius:28px;overflow:hidden;border:8px solid #0b0b0d;background:#0b0b0d}
 @media(prefers-color-scheme:dark){.bild,.telefone img{border-color:#23262f!important}}
-.bild figcaption{position:absolute;inset:auto 0 0;padding:70px 20px 22px;text-align:center;color:#fff;font-weight:600;font-size:clamp(15px,1.6vw,20px);background:linear-gradient(#0000,#000b);transition:opacity .4s}.bild figcaption.weg{opacity:0}
 .telefone{display:flex;justify-content:center;gap:24px}.telefone img{width:min(46%,270px);border:8px solid #0b0b0d;border-radius:42px}.telefone img+img{margin-top:64px}
-dl{margin-top:30px;border-top:1px solid var(--li)}dl div{display:grid;grid-template-columns:11em 1fr;gap:16px;padding:14px 0;border-bottom:1px solid var(--li)}dt{font-weight:700}dd{margin:0;color:var(--tx2)}
+.teil.breit{align-items:start}
+dl{border-top:1px solid var(--li)}dl div{display:grid;grid-template-columns:11em 1fr;gap:16px;padding:14px 0;border-bottom:1px solid var(--li)}dt{font-weight:700}dd{margin:0;color:var(--tx2)}
 
 .sprechen{max-width:1280px;margin:clamp(80px,10vw,150px) auto 0;padding:clamp(48px,7vw,96px) clamp(22px,5vw,72px);border-radius:44px;background:#0b1530;color:#fff}
 .sprechen p{margin-top:18px;max-width:36em;color:#b9c6e4}
@@ -59,6 +59,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 .fragen details{border-top:1px solid var(--li);padding:8px 0}.fragen details:last-child{border-bottom:1px solid var(--li)}.fragen summary{font-size:20px;letter-spacing:-.02em;list-style:none;justify-content:space-between;gap:16px}.fragen summary::-webkit-details-marker{display:none}
 .fragen summary::after{content:'';flex:none;width:11px;height:11px;border:solid var(--akz);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-3px,-3px);transition:transform .25s}.fragen [open] summary::after{transform:rotate(225deg) translate(-3px,-3px)}
 .fragen p{padding:2px 0 16px;color:var(--tx2);max-width:38em}
+.lesen{max-width:760px;margin:auto;padding:60px 24px 0}.lesen h1{font-size:clamp(38px,6vw,68px)}.lesen h2{font-size:28px;letter-spacing:-.035em;margin-top:44px}.lesen p,.lesen ul{margin-top:14px;color:var(--tx2)}.lesen ul{padding-left:1.2em}
 footer{max-width:1280px;margin:clamp(80px,10vw,140px) auto 0;padding:26px 24px 44px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;color:var(--tx2);font-size:15px}footer span{margin-right:auto}footer a{padding:10px 0}
 
 @media(max-width:899px){

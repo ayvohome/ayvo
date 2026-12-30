@@ -100,7 +100,7 @@ function zuhause(s, w, z) {
   else if (/\bheller\b/.test(s)) was = { rel: 25 }; else if (/\b(dunkler|dimm\w*)\b/.test(s)) was = { rel: -25 }; else if (/\b(ganz|voll|volle|maximal)\b.*\b(hell|helligkeit)\b/.test(s)) was = { hell: 100 };
   else if (/\b(aus|ausschalten|ausmachen|abschalten|abdrehen|loesch\w*)\b/.test(s)) was = { an: false }; else if (/\b(an|ein|einschalten|anmachen|anschalten|aufdrehen|on)\b/.test(s)) was = { an: true };
   if (!was && !frage) return null; if (!ziele.length && !licht && !alles && !raeume.length) return null;
-  if (!alle.length) return nein('Du hast noch keine Geräte verbunden. Öffne Zuhause und tippe auf Geräte suchen.');
+  if (!alle.length) return nein('Du hast noch keine Geräte verbunden. Öffne Zuhause und tippe auf Geräte hinzufügen.');
   const einzeln = ziele.length > 0 && !/^lichter?$/.test(s);
   if (!einzeln) { ziele = alle.filter(g => passt(g) && (licht || was?.farbe || was?.hell != null || was?.rel || was?.ct != null ? g.art === 'licht' : ['licht', 'dose', 'medien', 'ventilator'].includes(g.art))); if (!ziele.length) return nein(`Ich finde${wo || ' hier'} kein ${licht ? 'Licht' : 'Gerät'}.`); }
   else if (!/\bund\b/.test(s) && ziele.length > 1 && !raeume.length && !alles && new Set(ziele.map(g => g.raum)).size > 1) return nein(`${ziele[0].name} gibt es mehrmals: ${ziele.map(g => g.raum || 'ohne Raum').join(', ')}. Welches meinst du?`);

@@ -17,8 +17,7 @@ async function probe() {
   const { Zentrale } = await import('../kern/zentrale.js'); V.art = 'probe'; const hol = async (u, o = {}) => { const r = await fetch(u, { method: o.methode || 'GET', signal: AbortSignal.timeout(o.warte || 12000), headers: o.daten ? { 'content-type': 'application/json' } : {}, body: o.daten ? JSON.stringify(o.daten) : undefined, credentials: 'omit' }); if (!r.ok) throw new Error(r.status); return r; };
   let stand; try { stand = JSON.parse(localStorage.getItem('ayvo-os-probe')); } catch {} const api = p => fetch(p).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.fehler || 'Podcasts gehen gerade nicht.'); return j; });
   const k = V.kern = new Zentrale({ netz: { json: async (u, o) => (await hol(u, o)).json(), text: async (u, o) => (await hol(u, o)).text() }, nurHttps: true, ki: async () => { throw new Error('Die KI verbindest du in der App.'); }, kann: { probe: true }, podcasts: t => api('/api/podcast?q=' + encodeURIComponent(t)).then(j => j.liste), folgen: i => api('/api/podcast?id=' + encodeURIComponent(i)), speichern: z => { try { localStorage.setItem('ayvo-os-probe', JSON.stringify({ ...z, klingelt: [] })); } catch {} } }, stand);
-  if (!stand) for (const [n, d] of [['einst.setzen', { fertig: true }], ['liste.dazu', { text: 'Milch' }], ['liste.dazu', { text: 'Äpfel' }], ['wecker.speichern', { h: 6, m: 30, tage: [1, 2, 3, 4, 5], ton: 'sanft' }]]) await k.befehl(n, d).catch(() => {});
-  if (!stand) k.befehl('ort.setzen', { name: 'Berlin', lat: 52.52, lon: 13.4, cc: 'DE' }).catch(() => {});
+  if (!stand) await k.befehl('einst.setzen', { fertig: true });
   V.z = k.offen(); V.da = true; ruf = (n, d) => k.befehl(n, JSON.parse(JSON.stringify(d))); k.bei((neu, e) => { if (neu.length) nimm(JSON.parse(JSON.stringify(k.offen(undefined, neu)))); if (e) sag([], e); }); k.start(); sag(Object.keys(V.z), { art: 'verbindung' });
 }
 let handy;
